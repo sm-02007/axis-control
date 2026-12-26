@@ -6,6 +6,7 @@ import { api, type User } from './api';
 import Clients from './Clients';
 import Products from './Products';
 import Orders from './Orders';
+import Printers from './Printers';
 
 function Pagina({ titulo }: { titulo: string }) {
   return <h1>{titulo}</h1>;
@@ -37,6 +38,7 @@ function App() {
           <Route path="/clientes" element={<Clients />} />
           <Route path="/productos" element={<Products />} />
            <Route path="/pedidos" element={<Orders />} />
+           <Route path="/impresoras" element={<Printers />} />
         </Route>
       </Routes>
     </BrowserRouter>

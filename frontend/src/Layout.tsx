@@ -20,6 +20,7 @@ async function logout() {
           <NavLink to="/clientes">Clientes</NavLink>
           <NavLink to="/productos">Productos</NavLink>
           <NavLink to="/pedidos">Pedidos</NavLink>
+          <NavLink to="/impresoras">Impresoras</NavLink>
         </nav>
         <div className="session">
           <span>{user.username}</span>

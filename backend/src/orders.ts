@@ -16,7 +16,7 @@ const TRANSITIONS: Record<string, string[]> = {
 const isId = (v: any) => Number.isInteger(v) && v > 0 && v <= 999999999;
 const isIdParam = (v: string) => /^\d{1,9}$/.test(v);
 
-function isDate(v: unknown) {
+export function isDate(v: unknown) {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const date = new Date(v);
   return !isNaN(date.getTime()) && date.toISOString().startsWith(v);
