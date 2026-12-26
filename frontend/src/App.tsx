@@ -1,15 +1,35 @@
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import Layout from './Layout';
+import Login from './Login';
+import { api, type User } from './api';
 
 function Pagina({ titulo }: { titulo: string }) {
   return <h1>{titulo}</h1>;
 }
 
 function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const expire = () => setUser(null);
+    window.addEventListener('session-expired', expire);
+
+    api<User>('/auth/me')
+      .then(setUser)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+
+    return () => window.removeEventListener('session-expired', expire);
+  }, []);
+
+  if (loading) return null;
+  if (!user) return <Login onLogin={setUser} />;
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Layout />}>
+        <Route element={<Layout user={user} onLogout={() => setUser(null)} />}>
           <Route path="/" element={<Pagina titulo="Inicio" />} />
           <Route path="/clientes" element={<Pagina titulo="Clientes" />} />
           <Route path="/productos" element={<Pagina titulo="Productos" />} />

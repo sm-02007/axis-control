@@ -42,3 +42,24 @@
     flex: 1;
     padding: 32px;
 }
+.sidebar {
+    display: flex;
+    flex-direction: column;
+}
+
+.session {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding: 12px;
+}
+
+.session button {
+    padding: 8px;
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}

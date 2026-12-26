@@ -1,7 +1,16 @@
 import { NavLink, Outlet } from 'react-router';
+import { api, type User } from './api'
 import './Layout.css';
 
-function Layout() {
+function Layout({ user, onLogout }: { user: User; onLogout: () => void }) {
+async function logout() {
+    try {
+      await api('/auth/logout', 'POST');
+      onLogout();
+    } catch (e) {
+      alert((e as Error).message);
+    }
+ }
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -12,6 +21,10 @@ function Layout() {
           <NavLink to="/productos">Productos</NavLink>
           <NavLink to="/pedidos">Pedidos</NavLink>
         </nav>
+        <div className="session">
+          <span>{user.username}</span>
+          <button onClick={logout}>Cerrar sesión</button>
+        </div>
       </aside>
       <main className="content">
         <Outlet />
