@@ -8,7 +8,8 @@
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
     "start": "node --env-file=.env dist/index.js",
-    "migrate": "tsx --env-file=.env src/migrate.ts"
+    "migrate": "tsx --env-file=.env src/migrate.ts",
+    "create-admin": "tsx --env-file=.env src/create-admin.ts"
   },
   "keywords": [],
   "author": "",
