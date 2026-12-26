@@ -41,6 +41,11 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
   res.status(401).json({ error: 'No autenticado' });
 };
 
+export const requireRole = (...roles: string[]): RequestHandler => (_req, res, next) => {
+  if (roles.includes(res.locals.user.role)) next();
+  else res.status(403).json({ error: 'Sin permiso' });
+};
+
 export const authRouter = Router();
 
 authRouter.post('/login', async (req, res) => {
