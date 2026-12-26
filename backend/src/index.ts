@@ -2,6 +2,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { authRouter } from './auth.js';
 import { clientsRouter } from './clients.js';
+import { productsRouter } from './products.js';
 import { pool } from './db.js';
 
 const app = express();
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', authRouter);
 app.use('/api/clients', clientsRouter);
+app.use('/api/products', productsRouter);
 
 app.get('/api/health', async (_req, res) => {
   try {
