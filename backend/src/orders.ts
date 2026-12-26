@@ -104,9 +104,10 @@ ordersRouter.get('/:id', async (req, res) => {
   if (!isIdParam(id)) return res.status(400).json({ error: 'Datos inválidos' });
 
   const order = await pool.query(
-    `SELECT id, client_id, status, to_char(due_date, 'YYYY-MM-DD') AS due_date, notes
-     FROM orders WHERE id = $1`,
-    [id],
+    `SELECT o.id, o.client_id, c.name AS client_name, o.status,
+       to_char(o.due_date, 'YYYY-MM-DD') AS due_date, o.notes
+     FROM orders o JOIN clients c ON c.id = o.client_id WHERE o.id = $1`,
+    [id]
   );
   if (!order.rows[0]) return res.status(404).json({ error: 'Pedido no encontrado' });
 
@@ -121,7 +122,8 @@ ordersRouter.get('/:id', async (req, res) => {
      WHERE h.order_id = $1 ORDER BY h.id`,
     [id],
   );
-  res.json({ ...order.rows[0], items: items.rows, history: history.rows });
+  const next_statuses = TRANSITIONS[order.rows[0].status];
+  res.json({ ...order.rows[0], next_statuses, items: items.rows, history: history.rows });
 });
 
 ordersRouter.post('/', async (req, res) => {

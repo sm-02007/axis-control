@@ -51,3 +51,13 @@
 .crud [role='alert'] {
     color: #b91c1c;
 }
+.order-form {
+    max-width: 900px;
+}
+
+.item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+}
