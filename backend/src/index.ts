@@ -6,6 +6,14 @@ import { pool } from './db.js';
 const app = express();
 const PORT = 3000;
 
+// Protección CSRF: los cambios exigen un header propio
+app.use((req, res, next) => {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !req.get('X-AXIS-Request')) {
+    return res.status(403).json({ error: 'Pedido no permitido' });
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', authRouter);

@@ -50,16 +50,30 @@ authRouter.post('/login', async (req, res) => {
     return res.status(400).json({ error: 'Datos inválidos' });
   }
 
+  // Cuenta el intento ANTES de verificar, para que no se pueda saltar
+  // el bloqueo enviando muchos pedidos a la vez
   const { rows } = await pool.query(
-    'SELECT id, username, role, password_hash FROM users WHERE username = $1 AND active',
+    `UPDATE users SET
+       failed_attempts = failed_attempts + 1,
+       locked_until = CASE WHEN failed_attempts >= 4 THEN
+         now() + interval '1 minute' * LEAST(60, power(2, LEAST(failed_attempts - 4, 6)))
+       END
+     WHERE username = $1 AND active
+       AND (locked_until IS NULL OR locked_until <= now())
+     RETURNING id, username, role, password_hash`,
     [username.trim().toLowerCase()],
   );
-  const user = rows[0];
+  const user = rows[0]; // vacío si no existe o está bloqueado
   const valid = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
 
   if (!user || !valid) {
-    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+    return res.status(401).json({ error: 'Credenciales inválidas o acceso bloqueado temporalmente' });
   }
+
+  await pool.query(
+    'UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = $1',
+    [user.id],
+  );
 
   const token = randomBytes(32).toString('hex');
   await pool.query('INSERT INTO sessions (token_hash, user_id) VALUES ($1, $2)', [
