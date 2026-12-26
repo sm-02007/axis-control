@@ -36,7 +36,7 @@ function ClientForm({ client, onSaved, onCancel }: Props) {
 
   return (
     <form
-      className="client-form"
+      className="crud-form"
       onSubmit={(e) => {
         e.preventDefault();
         save();

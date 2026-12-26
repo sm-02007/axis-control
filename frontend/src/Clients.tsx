@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import ClientForm, { type Client } from './ClientForm';
-import './Clients.css';
+import './Crud.css';
 
 function Clients() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -45,7 +45,7 @@ function Clients() {
   }
 
   return (
-    <div className="clients">
+    <div className="crud">
       <h1>Clientes</h1>
 
       <div className="toolbar">

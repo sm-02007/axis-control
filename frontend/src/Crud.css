@@ -1,14 +1,14 @@
-.clients input,
-.clients select,
-.clients textarea,
-.clients button {
+.crud input,
+.crud select,
+.crud textarea,
+.crud button {
     padding: 8px;
     border: 1px solid var(--color-accent);
     border-radius: 6px;
     font: inherit;
 }
 
-.clients button {
+.crud button {
     background: var(--color-primary);
     color: white;
     cursor: pointer;
@@ -21,7 +21,7 @@
     margin-bottom: 16px;
 }
 
-.client-form {
+.crud-form {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -29,25 +29,25 @@
     margin-bottom: 24px;
 }
 
-.client-form label {
+.crud-form label {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.clients table {
+.crud table {
     width: 100%;
     border-collapse: collapse;
     background: white;
 }
 
-.clients th,
-.clients td {
+.crud th,
+.crud td {
     padding: 10px;
     border-bottom: 1px solid var(--color-background);
     text-align: left;
 }
 
-.clients [role='alert'] {
+.crud [role='alert'] {
     color: #b91c1c;
 }
