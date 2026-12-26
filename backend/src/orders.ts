@@ -42,7 +42,7 @@ function parseItems(items: any) {
 }
 
 // Todo se guarda junto o no se guarda nada
-async function transaction<T>(work: (db: PoolClient) => Promise<T>) {
+export async function transaction<T>(work: (db: PoolClient) => Promise<T>) {
   const db = await pool.connect();
   try {
     await db.query('BEGIN');

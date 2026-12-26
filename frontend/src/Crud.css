@@ -61,3 +61,7 @@
     align-items: flex-end;
     gap: 8px;
 }
+.crud .low {
+    color: #b91c1c;
+    font-weight: 600;
+}

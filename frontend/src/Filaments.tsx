@@ -1,0 +1,116 @@
+import { useEffect, useState } from 'react';
+import { api } from './api';
+import FilamentDetail from './FilamentDetail';
+import FilamentForm, { type Filament } from './FilamentForm';
+import { money } from './orderTypes';
+import './Crud.css';
+
+const LOW_STOCK = 200; // gramos
+
+function Filaments() {
+  const [filaments, setFilaments] = useState<Filament[]>([]);
+  const [archived, setArchived] = useState(false);
+  const [editing, setEditing] = useState<Filament | 'new' | null>(null);
+  const [viewing, setViewing] = useState<Filament | null>(null);
+  const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    api<Filament[]>(`/filaments?archived=${archived}`)
+      .then((data) => {
+        if (cancelled) return;
+        setFilaments(data);
+        setError('');
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [archived, version]);
+
+  function reload() {
+    setEditing(null);
+    setViewing(null);
+    setVersion((v) => v + 1);
+  }
+
+  async function toggleArchived(filament: Filament) {
+    try {
+      await api(`/filaments/${filament.id}`, 'PUT', { ...filament, archived: !filament.archived });
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  if (viewing) {
+    return (
+      <div className="crud">
+        <FilamentDetail filament={viewing} onBack={reload} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="crud">
+      <h1>Filamentos</h1>
+
+      <div className="toolbar">
+        <label>
+          <input type="checkbox" checked={archived}
+            onChange={(e) => setArchived(e.target.checked)} />
+          Ver archivados
+        </label>
+        <button onClick={() => setEditing('new')}>Nuevo rollo</button>
+      </div>
+
+      {error && <p role="alert">{error}</p>}
+
+      {editing && (
+        <FilamentForm
+          key={editing === 'new' ? 'new' : editing.id}
+          filament={editing === 'new' ? undefined : editing}
+          onSaved={reload}
+          onCancel={() => setEditing(null)}
+        />
+      )}
+
+      <table>
+        <thead>
+          <tr>
+            <th>Marca</th><th>Material</th><th>Color</th><th>Restante</th>
+            <th>Precio</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filaments.map((f) => (
+            <tr key={f.id}>
+              <td>{f.brand}</td>
+              <td>{f.material}</td>
+              <td>{f.color}</td>
+              <td className={f.remaining_weight < LOW_STOCK ? 'low' : ''}>
+                {f.remaining_weight} g{f.remaining_weight < LOW_STOCK && ' (poco stock)'}
+              </td>
+              <td>{money(f.price)}</td>
+              <td>
+                <button onClick={() => setEditing(f)}>Editar</button>{' '}
+                <button onClick={() => setViewing(f)}>Peso</button>{' '}
+                <button onClick={() => toggleArchived(f)}>
+                  {f.archived ? 'Restaurar' : 'Archivar'}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {filaments.length === 0 && <p>No hay rollos para mostrar.</p>}
+    </div>
+  );
+}
+
+export default Filaments;

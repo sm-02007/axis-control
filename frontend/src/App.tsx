@@ -7,6 +7,7 @@ import Clients from './Clients';
 import Products from './Products';
 import Orders from './Orders';
 import Printers from './Printers';
+import Filaments from './Filaments';
 
 function Pagina({ titulo }: { titulo: string }) {
   return <h1>{titulo}</h1>;
@@ -39,6 +40,7 @@ function App() {
           <Route path="/productos" element={<Products />} />
            <Route path="/pedidos" element={<Orders />} />
            <Route path="/impresoras" element={<Printers />} />
+           <Route path="/filamentos" element={<Filaments />} />
         </Route>
       </Routes>
     </BrowserRouter>
