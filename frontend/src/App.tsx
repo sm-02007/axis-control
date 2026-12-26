@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import Layout from './Layout';
 import Login from './Login';
 import { api, type User } from './api';
+import Clients from './Clients';
 
 function Pagina({ titulo }: { titulo: string }) {
   return <h1>{titulo}</h1>;
@@ -31,7 +32,7 @@ function App() {
       <Routes>
         <Route element={<Layout user={user} onLogout={() => setUser(null)} />}>
           <Route path="/" element={<Pagina titulo="Inicio" />} />
-          <Route path="/clientes" element={<Pagina titulo="Clientes" />} />
+          <Route path="/clientes" element={<Clients />} />
           <Route path="/productos" element={<Pagina titulo="Productos" />} />
           <Route path="/pedidos" element={<Pagina titulo="Pedidos" />} />
         </Route>
