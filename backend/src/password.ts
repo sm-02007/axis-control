@@ -1,4 +1,4 @@
-import { randomBytes, scrypt } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
 const OPTIONS = { N: 16384, r: 8, p: 5 };
 
@@ -14,4 +14,10 @@ export async function hashPassword(password: string) {
   const salt = randomBytes(16);
   const key = await derive(password, salt);
   return `${salt.toString('hex')}:${key.toString('hex')}`;
+}
+
+export async function verifyPassword(password: string, stored: string) {
+  const [salt, key] = stored.split(':');
+  const derived = await derive(password, Buffer.from(salt, 'hex'));
+  return timingSafeEqual(derived, Buffer.from(key, 'hex'));
 }

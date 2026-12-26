@@ -1,8 +1,14 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
+import { authRouter } from './auth.js';
 import { pool } from './db.js';
 
 const app = express();
 const PORT = 3000;
+
+app.use(express.json());
+app.use(cookieParser());
+app.use('/api/auth', authRouter);
 
 app.get('/api/health', async (_req, res) => {
   try {
