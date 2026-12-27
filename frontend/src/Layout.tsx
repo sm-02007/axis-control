@@ -23,6 +23,7 @@ async function logout() {
           <NavLink to="/impresoras">Impresoras</NavLink>
           <NavLink to="/filamentos">Filamentos</NavLink>
           <NavLink to="/impresiones">Impresiones</NavLink>
+          {user.role === 'admin' && <NavLink to="/configuracion">Configuración</NavLink>}
         </nav>
         <div className="session">
           <span>{user.username}</span>

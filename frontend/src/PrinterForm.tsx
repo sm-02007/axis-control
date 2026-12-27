@@ -7,6 +7,11 @@ export type Printer = {
   model: string;
   status: string;
   notes: string;
+  watts: number | null;
+  lifetime_hours: number | null;
+  spare_parts_cost: number | null;
+  initial_hours: number;
+  total_hours: number;
 };
 
 type Props = { printer?: Printer; onSaved: () => void; onCancel: () => void };
@@ -17,6 +22,10 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
     model: printer?.model ?? '',
     status: printer?.status ?? 'disponible',
     notes: printer?.notes ?? '',
+    watts: String(printer?.watts ?? ''),
+    lifetime_hours: String(printer?.lifetime_hours ?? ''),
+    spare_parts_cost: String(printer?.spare_parts_cost ?? ''),
+    initial_hours: String(printer?.initial_hours ?? 0),
   });
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -24,7 +33,14 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
   async function save() {
     setSending(true);
     try {
-      await api(printer ? `/printers/${printer.id}` : '/printers', printer ? 'PUT' : 'POST', data);
+      const toNumber = (value: string) => (value === '' ? null : Number(value));
+      await api(printer ? `/printers/${printer.id}` : '/printers', printer ? 'PUT' : 'POST', {
+        ...data,
+        watts: toNumber(data.watts),
+        lifetime_hours: toNumber(data.lifetime_hours),
+        spare_parts_cost: toNumber(data.spare_parts_cost),
+        initial_hours: Number(data.initial_hours),
+      });
       onSaved();
     } catch (e) {
       setError((e as Error).message);
@@ -63,6 +79,26 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
         Notas
         <textarea value={data.notes} maxLength={1000} rows={3}
           onChange={(e) => setData({ ...data, notes: e.target.value })} />
+      </label>
+            <label>
+        Consumo (W)
+        <input type="number" min="0" step="0.01" value={data.watts}
+          onChange={(e) => setData({ ...data, watts: e.target.value })} />
+      </label>
+      <label>
+        Vida útil (horas)
+        <input type="number" min="1" value={data.lifetime_hours}
+          onChange={(e) => setData({ ...data, lifetime_hours: e.target.value })} />
+      </label>
+      <label>
+        Costo de repuestos (ARS)
+        <input type="number" min="0" step="0.01" value={data.spare_parts_cost}
+          onChange={(e) => setData({ ...data, spare_parts_cost: e.target.value })} />
+      </label>
+      <label>
+        Horas previas
+        <input type="number" min="0" step="0.01" value={data.initial_hours}
+          onChange={(e) => setData({ ...data, initial_hours: e.target.value })} />
       </label>
       {error && <p role="alert">{error}</p>}
       <div>

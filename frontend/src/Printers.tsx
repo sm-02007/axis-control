@@ -55,7 +55,7 @@ function Printers() {
 
       <table>
         <thead>
-          <tr><th>Nombre</th><th>Modelo</th><th>Estado</th><th>Acciones</th></tr>
+          <tr><th>Nombre</th><th>Modelo</th><th>Estado</th><th>Horas</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           {printers.map((printer) => (
@@ -63,6 +63,7 @@ function Printers() {
               <td>{printer.name}</td>
               <td>{printer.model}</td>
               <td>{STATUS[printer.status]}</td>
+              <td>{printer.total_hours}</td>
               <td>
                 <button onClick={() => setEditing(printer)}>Editar</button>{' '}
                 <button onClick={() => setViewing(printer)}>Mantenimiento</button>

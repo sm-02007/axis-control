@@ -50,6 +50,7 @@ function Prints() {
       {starting && <PrintStartForm onSaved={saved} onCancel={() => setStarting(false)} />}
       {finishing && (
         <PrintFinishForm key={finishing.id} id={finishing.id} description={finishing.description}
+        startedAt={finishing.started_at}
           onSaved={saved} onCancel={() => setFinishing(null)} />
       )}
 

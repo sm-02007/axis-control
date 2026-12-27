@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { api } from './api';
 
-type Props = { id: number; description: string; onSaved: () => void; onCancel: () => void };
-
-function PrintFinishForm({ id, description, onSaved, onCancel }: Props) {
+type Props = {
+  id: number;
+  description: string;
+  startedAt: string;
+  onSaved: () => void;
+  onCancel: () => void;
+};
+function PrintFinishForm({ id, description, startedAt, onSaved, onCancel }: Props) {
+  const [hours, setHours] = useState(() =>
+    Math.min(1000, (Date.now() - new Date(startedAt).getTime()) / 3600000).toFixed(2),
+  );
   const [grams, setGrams] = useState('');
   const [result, setResult] = useState('');
   const [notes, setNotes] = useState('');
@@ -13,7 +21,9 @@ function PrintFinishForm({ id, description, onSaved, onCancel }: Props) {
   async function save() {
     setSending(true);
     try {
-      await api(`/prints/${id}/finish`, 'POST', { grams_used: Number(grams), result, notes });
+      await api(`/prints/${id}/finish`, 'POST', {
+        grams_used: Number(grams), hours: Number(hours), result, notes,
+      });
       onSaved();
     } catch (e) {
       setError((e as Error).message);
@@ -34,6 +44,11 @@ function PrintFinishForm({ id, description, onSaved, onCancel }: Props) {
         Gramos usados
         <input type="number" min="0" max="10000" value={grams} required autoFocus
           onChange={(e) => setGrams(e.target.value)} />
+      </label>
+      <label>
+        Horas de impresión
+        <input type="number" min="0" max="1000" step="0.01" value={hours} required
+          onChange={(e) => setHours(e.target.value)} />
       </label>
       <label>
         Resultado

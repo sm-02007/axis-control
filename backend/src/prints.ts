@@ -66,7 +66,10 @@ printsRouter.post('/', async (req, res) => {
 
 printsRouter.post('/:id/finish', async (req, res) => {
   const { id } = req.params;
-  const { grams_used, result, notes = '' } = req.body ?? {};
+  const { grams_used, hours, result, notes = '' } = req.body ?? {};
+  if (typeof hours !== 'number' || hours < 0 || hours > 1000) {
+    return res.status(400).json({ error: 'Horas inválidas' });
+  }
   if (!/^\d{1,9}$/.test(id) || !Number.isInteger(grams_used) || grams_used < 0 ||
       grams_used > 10000 || !['correcta', 'rechazada', 'fallida'].includes(result) ||
       typeof notes !== 'string' || notes.length > 1000) {
@@ -90,8 +93,8 @@ printsRouter.post('/:id/finish', async (req, res) => {
 
     await db.query(
       `UPDATE print_jobs SET finished_at = now(), finished_by = $1,
-         grams_used = $2, result = $3, notes = $4 WHERE id = $5`,
-      [res.locals.user.id, grams_used, result, notes.trim(), id],
+         grams_used = $2, result = $3, notes = $4, hours = $6 WHERE id = $5`,
+      [res.locals.user.id, grams_used, result, notes.trim(), id, hours],
     );
     await db.query('UPDATE filaments SET remaining_weight = $1 WHERE id = $2', [remaining, filamentId]);
     await db.query(

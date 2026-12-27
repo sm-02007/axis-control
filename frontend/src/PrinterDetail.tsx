@@ -33,6 +33,7 @@ function PrinterDetail({ printer, onBack }: { printer: Printer; onBack: () => vo
     <>
       <button onClick={onBack}>Volver</button>
       <h2>Mantenimiento de {printer.name}</h2>
+      <p>Horas de impresión: <strong>{printer.total_hours}</strong></p>
 
       <form
         className="crud-form"
