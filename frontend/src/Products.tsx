@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { api } from './api';
 import ProductForm, { type Product } from './ProductForm';
 import './Crud.css';
@@ -7,7 +8,9 @@ function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [archived, setArchived] = useState(false);
-  const [editing, setEditing] = useState<Product | 'new' | null>(null);
+  const navigate = useNavigate();
+  const draft = useLocation().state?.draft as Partial<Product> | undefined;
+  const [editing, setEditing] = useState<Product | 'new' | null>(draft ? 'new' : null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
 
@@ -30,8 +33,13 @@ function Products() {
     };
   }, [search, archived, version]);
 
-  function saved() {
+  function close() {
     setEditing(null);
+    if (draft) navigate('.', { replace: true, state: null });
+  }
+
+  function saved() {
+    close();
     setVersion((v) => v + 1);
   }
 
@@ -66,7 +74,8 @@ function Products() {
           key={editing === 'new' ? 'new' : editing.id}
           product={editing === 'new' ? undefined : editing}
           onSaved={saved}
-          onCancel={() => setEditing(null)}
+          draft={draft}
+          onCancel={close}
         />
       )}
 
@@ -81,7 +90,7 @@ function Products() {
           {products.map((product) => (
             <tr key={product.id}>
               <td>{product.name}</td>
-              <td>{product.material ?? '-'}</td>
+              <td>{[product.material, product.color].filter(Boolean).join(' · ') || '-'}</td>
               <td>
                 {product.price === null
                   ? 'A cotizar'

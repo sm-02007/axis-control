@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { api } from './api';
 import type { CostResult } from './CalculatorResult';
 import { money } from './orderTypes';
@@ -12,7 +13,7 @@ type Calculation = {
     print_hours: number;
     multiplier: number;
     my_price: number | null;
-    filaments: { label: string; grams: number; price_per_kg: number }[];
+    filaments: { label: string; grams: number; price_per_kg: number; material?: string; color?: string }[];
   };
   result: CostResult;
 };
@@ -20,6 +21,20 @@ type Calculation = {
 function CalculationHistory({ version }: { version: number }) {
   const [items, setItems] = useState<Calculation[]>([]);
   const [error, setError] = useState('');
+    const navigate = useNavigate();
+
+  function createProduct({ name, input, result }: Calculation) {
+    const materials = [...new Set(input.filaments.map((f) => f.material))];
+    const colors = [...new Set(input.filaments.map((f) => f.color).filter(Boolean))];
+    const draft = {
+      name,
+      price: Number((input.my_price ?? result.suggested_price).toFixed(2)),
+      material: materials.length === 1 ? materials[0] || null : null,
+      color: colors.join(', ').slice(0, 100),
+      estimated_hours: Number(input.print_hours.toFixed(2)),
+    };
+    navigate('/productos', { state: { draft } });
+  }
 
   useEffect(() => {
     api<Calculation[]>('/calculations')
@@ -51,6 +66,9 @@ function CalculationHistory({ version }: { version: number }) {
                   ))}
                   <div>Costo de impresión: {money(result.print_cost)}</div>
                 </details>
+                <button onClick={() => createProduct(items.find((c) => c.id === id)!)}>
+                  Guardar como producto
+                </button>
               </td>
             </tr>
           ))}

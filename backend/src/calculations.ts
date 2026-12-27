@@ -77,7 +77,7 @@ async function calculate(body: any): Promise<Calculation> {
   for (const f of filaments) {
     const roll = isId(f.filament_id)
       ? (await pool.query(
-          `SELECT material || ' ' || color || ' (' || brand || ')' AS label,
+          `SELECT material, color, material || ' ' || color || ' (' || brand || ')' AS label,
              (price / initial_weight * 1000)::float8 AS price_per_kg
            FROM filaments WHERE id = $1`,
           [f.filament_id],
@@ -88,6 +88,8 @@ async function calculate(body: any): Promise<Calculation> {
     rolls.push({
       filament_id: f.filament_id,
       label: roll?.label ?? '',
+      material: roll?.material ?? '',
+      color: roll?.color ?? '',
       grams: f.grams,
       price_per_kg: f.price_per_kg ?? roll?.price_per_kg ?? 0,
     });

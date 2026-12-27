@@ -7,24 +7,32 @@ export type Product = {
   description: string;
   price: number | null;
   material: string | null;
+  color: string;
   availability: string;
   estimated_hours: number | null;
   archived: boolean;
 };
 
-type Props = { product?: Product; onSaved: () => void; onCancel: () => void };
+type Props = {
+  product?: Product;
+  draft?: Partial<Product>;
+  onSaved: () => void;
+  onCancel: () => void;
+};
 
 // Un campo vacío se guarda como "sin dato"
 const toNumber = (value: string) => (value === '' ? null : Number(value));
 
-function ProductForm({ product, onSaved, onCancel }: Props) {
+function ProductForm({ product, draft, onSaved, onCancel }: Props) {
+  const initial = product ?? draft;
   const [data, setData] = useState({
-    name: product?.name ?? '',
-    description: product?.description ?? '',
-    price: String(product?.price ?? ''),
-    material: product?.material ?? '',
-    availability: product?.availability ?? 'encargo',
-    estimated_hours: String(product?.estimated_hours ?? ''),
+    name: initial?.name ?? '',
+    description: initial?.description ?? '',
+    price: String(initial?.price ?? ''),
+    material: initial?.material ?? '',
+    color: initial?.color ?? '',
+    availability: initial?.availability ?? 'encargo',
+    estimated_hours: String(initial?.estimated_hours ?? ''),
   });
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -78,6 +86,11 @@ function ProductForm({ product, onSaved, onCancel }: Props) {
           <option value="PLA">PLA</option>
           <option value="PETG">PETG</option>
         </select>
+      </label>
+      <label>
+        Color
+        <input value={data.color} maxLength={100}
+          onChange={(e) => setData({ ...data, color: e.target.value })} />
       </label>
       <label>
         Disponibilidad
