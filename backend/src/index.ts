@@ -8,6 +8,7 @@ import { printersRouter } from './printers.js';
 import { filamentsRouter } from './filaments.js';
 import { printsRouter } from './prints.js';
 import { settingsRouter } from './settings.js';
+import { calculationsRouter } from './calculations.js';
 import { pool } from './db.js';
 
 const app = express();
@@ -31,6 +32,7 @@ app.use('/api/printers', printersRouter);
 app.use('/api/filaments', filamentsRouter);
 app.use('/api/prints', printsRouter);
 app.use('/api/settings', settingsRouter);
+app.use('/api/calculations', calculationsRouter);
 
 app.get('/api/health', async (_req, res) => {
   try {
