@@ -479,6 +479,7 @@ etapa y tarea actual.
 - Productos (sin fotos) y Pedidos.
 - Impresoras, filamentos y registros de impresión.
 - Impresoras (con repuestos), filamentos, impresiones, configuración y calculadora con historial.
+- Calculadora, guardar como producto, colores y color en pedidos.
 
 ### Pendiente antes de producción
 - TOTP con 10 códigos de recuperación.
@@ -494,7 +495,7 @@ etapa y tarea actual.
 - (Se mantienen TOTP, backups, auditoría y Debian.)
 
 ### Siguiente paso
-Guardar cálculo como producto (con color).
+Usar un cálculo en un pedido.
 
 ## 11. Forma de trabajo obligatoria para Claude
 
