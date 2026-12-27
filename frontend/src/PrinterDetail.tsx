@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { date } from './orderTypes';
-import type { Printer } from './PrinterForm';
+import type { Printer } from './PrinterForm'
+import PrinterParts from './PrinterParts';;
 
 type Entry = { id: number; date: string; description: string; username: string };
 
@@ -70,6 +71,7 @@ function PrinterDetail({ printer, onBack }: { printer: Printer; onBack: () => vo
         </tbody>
       </table>
       {entries.length === 0 && <p>Sin registros.</p>}
+      <PrinterParts printer={printer} />
     </>
   );
 }

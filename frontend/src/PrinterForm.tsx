@@ -9,12 +9,14 @@ export type Printer = {
   notes: string;
   watts: number | null;
   lifetime_hours: number | null;
-  spare_parts_cost: number | null;
+  purchase_price: number | null;
   initial_hours: number;
   total_hours: number;
 };
 
 type Props = { printer?: Printer; onSaved: () => void; onCancel: () => void };
+
+const toNumber = (value: string) => (value === '' ? null : Number(value));
 
 function PrinterForm({ printer, onSaved, onCancel }: Props) {
   const [data, setData] = useState({
@@ -24,7 +26,7 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
     notes: printer?.notes ?? '',
     watts: String(printer?.watts ?? ''),
     lifetime_hours: String(printer?.lifetime_hours ?? ''),
-    spare_parts_cost: String(printer?.spare_parts_cost ?? ''),
+    purchase_price: String(printer?.purchase_price ?? ''),
     initial_hours: String(printer?.initial_hours ?? 0),
   });
   const [error, setError] = useState('');
@@ -33,12 +35,11 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
   async function save() {
     setSending(true);
     try {
-      const toNumber = (value: string) => (value === '' ? null : Number(value));
       await api(printer ? `/printers/${printer.id}` : '/printers', printer ? 'PUT' : 'POST', {
         ...data,
         watts: toNumber(data.watts),
         lifetime_hours: toNumber(data.lifetime_hours),
-        spare_parts_cost: toNumber(data.spare_parts_cost),
+        purchase_price: toNumber(data.purchase_price),
         initial_hours: Number(data.initial_hours),
       });
       onSaved();
@@ -76,14 +77,14 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
         </select>
       </label>
       <label>
-        Notas
-        <textarea value={data.notes} maxLength={1000} rows={3}
-          onChange={(e) => setData({ ...data, notes: e.target.value })} />
-      </label>
-            <label>
         Consumo (W)
         <input type="number" min="0" step="0.01" value={data.watts}
           onChange={(e) => setData({ ...data, watts: e.target.value })} />
+      </label>
+      <label>
+        Costo de la impresora (ARS)
+        <input type="number" min="0" step="0.01" value={data.purchase_price}
+          onChange={(e) => setData({ ...data, purchase_price: e.target.value })} />
       </label>
       <label>
         Vida útil (horas)
@@ -91,14 +92,14 @@ function PrinterForm({ printer, onSaved, onCancel }: Props) {
           onChange={(e) => setData({ ...data, lifetime_hours: e.target.value })} />
       </label>
       <label>
-        Costo de repuestos (ARS)
-        <input type="number" min="0" step="0.01" value={data.spare_parts_cost}
-          onChange={(e) => setData({ ...data, spare_parts_cost: e.target.value })} />
-      </label>
-      <label>
         Horas previas
         <input type="number" min="0" step="0.01" value={data.initial_hours}
           onChange={(e) => setData({ ...data, initial_hours: e.target.value })} />
+      </label>
+      <label>
+        Notas
+        <textarea value={data.notes} maxLength={1000} rows={3}
+          onChange={(e) => setData({ ...data, notes: e.target.value })} />
       </label>
       {error && <p role="alert">{error}</p>}
       <div>
