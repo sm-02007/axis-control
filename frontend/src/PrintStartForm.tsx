@@ -70,7 +70,7 @@ function PrintStartForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: 
                 .filter((f) => String(f.id) === roll || !rolls.includes(String(f.id)))
                 .map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.material} {f.color} ({f.brand}) - {f.remaining_weight} g
+                    {f.material} {f.color} ({f.brand}) #{f.id} - {f.remaining_weight} g
                   </option>
                 ))}
             </select>

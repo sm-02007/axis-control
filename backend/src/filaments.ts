@@ -37,15 +37,20 @@ filamentsRouter.get('/', async (req, res) => {
 
 filamentsRouter.post('/', async (req, res) => {
   const values = parseFilament(req.body);
-  if (!values) return res.status(400).json({ error: 'Datos inválidos' });
+  const quantity = req.body?.quantity ?? 1;
+  if (!values || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+    return res.status(400).json({ error: 'Datos inválidos' });
+  }
 
-  const { rows } = await pool.query(
+  // Crea un registro por cada rollo físico
+  await pool.query(
     `INSERT INTO filaments (brand, material, color_id, initial_weight, remaining_weight,
        price, purchase_date, supplier)
-     VALUES ($1, $2, $3, $4, $4, $5, $6, $7) RETURNING id`,
-    values,
+     SELECT $1::text, $2::text, $3::int, $4::int, $4::int, $5::numeric, $6::date, $7::text
+     FROM generate_series(1, $8::int)`,
+    [...values, quantity],
   );
-  res.status(201).json(rows[0]);
+  res.status(204).end();
 });
 
 filamentsRouter.put('/:id', async (req, res) => {

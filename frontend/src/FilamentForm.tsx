@@ -29,6 +29,7 @@ function FilamentForm({ filament, onSaved, onCancel }: Props) {
     price: String(filament?.price ?? ''),
     purchase_date: filament?.purchase_date ?? new Date().toLocaleDateString('en-CA'),
     supplier: filament?.supplier ?? '',
+    quantity: '1',
   });
   const [colors, setColors] = useState<Color[]>([]);
   const [error, setError] = useState('');
@@ -50,6 +51,7 @@ function FilamentForm({ filament, onSaved, onCancel }: Props) {
         color_id: Number(data.color_id),
         initial_weight: Number(data.initial_weight),
         price: Number(data.price),
+        quantity: Number(data.quantity),
         archived: filament?.archived ?? false,
       });
       onSaved();
@@ -88,6 +90,13 @@ function FilamentForm({ filament, onSaved, onCancel }: Props) {
           {colors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
+      {!filament && (
+        <label>
+          Cantidad de rollos
+          <input type="number" min="1" max="20" value={data.quantity} required
+            onChange={(e) => setData({ ...data, quantity: e.target.value })} />
+        </label>
+      )}
       <label>
         Peso inicial (g)
         <input type="number" min="1" max="10000" value={data.initial_weight} required disabled={locked}

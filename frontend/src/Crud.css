@@ -197,3 +197,15 @@
 .dashboard a {
     color: var(--color-primary);
 }
+
+.crud .group-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+}
+
+.crud .roll-row td:first-child {
+    padding-left: 32px;
+}

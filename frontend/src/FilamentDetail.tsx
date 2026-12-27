@@ -47,7 +47,7 @@ function FilamentDetail({ filament, onBack }: { filament: Filament; onBack: () =
   return (
     <>
       <button onClick={onBack}>Volver</button>
-      <h2>{filament.brand} {filament.material} {filament.color}</h2>
+      <h2>{filament.brand} {filament.material} {filament.color} #{filament.id}</h2>
       <p>Peso restante: <strong>{current} g</strong></p>
 
       <form

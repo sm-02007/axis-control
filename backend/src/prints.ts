@@ -15,7 +15,7 @@ printsRouter.get('/', async (_req, res) => {
        j.result, j.notes, p.name AS printer,
        (SELECT json_agg(json_build_object(
             'filament_id', f.id,
-            'label', f.material || ' ' || c.name || ' (' || f.brand || ')',
+            'label', f.material || ' ' || c.name || ' (' || f.brand || ') #' || f.id,
             'grams_used', jf.grams_used) ORDER BY f.id)
           FROM print_job_filaments jf
           JOIN filaments f ON f.id = jf.filament_id

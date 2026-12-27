@@ -167,7 +167,7 @@ function Calculator() {
                   <select value={roll.filament_id} onChange={(e) => chooseRoll(index, e.target.value)}>
                     <option value="">Elegir...</option>
                     {options.filaments.map((f) => (
-                      <option key={f.id} value={f.id}>{f.material} {f.color} ({f.brand})</option>
+                      <option key={f.id} value={f.id}>{f.material} {f.color} ({f.brand}) #{f.id}</option>
                     ))}
                   </select>
                 </label>
