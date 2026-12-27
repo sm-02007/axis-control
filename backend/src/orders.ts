@@ -35,6 +35,7 @@ function parseItems(items: any) {
   const valid = items.every((i) =>
     (i?.product_id == null || isId(i.product_id)) &&
     typeof i?.description === 'string' && i.description.trim() && i.description.length <= 500 &&
+        typeof (i.color ?? '') === 'string' && String(i.color ?? '').length <= 500 &&
     Number.isInteger(i.quantity) && i.quantity > 0 && i.quantity <= 9999 &&
     typeof i.unit_price === 'number' && i.unit_price >= 0 && i.unit_price <= 999999999,
   );
@@ -59,10 +60,21 @@ export async function transaction<T>(work: (db: PoolClient) => Promise<T>) {
 
 async function insertItems(db: PoolClient, orderId: number | string, items: any[]) {
   for (const i of items) {
+    const color = (i.color ?? '').trim();
+
+    // Los productos "a elección" necesitan un color
+    if (!color && i.product_id) {
+      const { rows } = await db.query(
+        "SELECT 1 FROM products WHERE id = $1 AND color_mode = 'eleccion'",
+        [i.product_id],
+      );
+      if (rows.length) throw Object.assign(new Error('Falta elegir el color'), { code: 'COLOR' });
+    }
+
     await db.query(
-      `INSERT INTO order_items (order_id, product_id, description, quantity, unit_price)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [orderId, i.product_id ?? null, i.description.trim(), i.quantity, i.unit_price],
+      `INSERT INTO order_items (order_id, product_id, description, quantity, unit_price, color)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [orderId, i.product_id ?? null, i.description.trim(), i.quantity, i.unit_price, color],
     );
   }
 }
@@ -112,7 +124,7 @@ ordersRouter.get('/:id', async (req, res) => {
   if (!order.rows[0]) return res.status(404).json({ error: 'Pedido no encontrado' });
 
   const items = await pool.query(
-    `SELECT product_id, description, quantity, unit_price::float8 AS unit_price
+    `SELECT product_id, description, quantity, unit_price::float8 AS unit_price, color
      FROM order_items WHERE order_id = $1 ORDER BY id`,
     [id],
   );
@@ -195,6 +207,10 @@ ordersRouter.put('/:id/status', async (req, res) => {
 });
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
+    if (error.code === 'COLOR') {
+    res.status(400).json({ error: error.message });
+    return;
+  }
   if (error.code !== '23503') return next(error);
   res.status(400).json({ error: 'El cliente o producto no existe' });
 };

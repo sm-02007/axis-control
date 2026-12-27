@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import Swatch, { type Color } from './Swatch';
+import { stock } from './orderTypes';
 
 export type Product = {
   id: number;
@@ -24,11 +25,6 @@ type Props = {
 
 // Un campo vacío se guarda como "sin dato"
 const toNumber = (value: string) => (value === '' ? null : Number(value));
-
-function stock(color: Color, material: string) {
-  const grams = material === 'PLA' || material === 'PETG' ? color[material] : color.PLA + color.PETG;
-  return grams < 200 ? `${grams} g · reponer` : `${grams} g`;
-}
 
 function ProductForm({ product, draft, onSaved, onCancel }: Props) {
   const initial = product ?? draft;

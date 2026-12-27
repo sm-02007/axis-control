@@ -1,3 +1,4 @@
+import type { Color } from './Swatch';
 export const STATUS: Record<string, string> = {
   presupuestado: 'Presupuestado',
   confirmado: 'Confirmado',
@@ -12,6 +13,7 @@ export type Item = {
   description: string;
   quantity: number;
   unit_price: number;
+  color: string;
 };
 
 export type Order = {
@@ -31,3 +33,8 @@ export const money = (value: number) =>
 
 export const date = (value: string | null) =>
   value ? value.split('-').reverse().join('/') : '-';
+
+export function stock(color: Color, material: string | null) {
+  const grams = material === 'PLA' || material === 'PETG' ? color[material] : color.PLA + color.PETG;
+  return grams < 200 ? `${grams} g · reponer` : `${grams} g`;
+}

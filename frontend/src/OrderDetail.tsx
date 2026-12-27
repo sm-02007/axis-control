@@ -65,12 +65,13 @@ function OrderDetail({ id, onBack }: { id: number; onBack: () => void }) {
 
       <table>
         <thead>
-          <tr><th>Descripción</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr>
+          <tr><th>Descripción</th><th>Color</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr>
         </thead>
         <tbody>
           {order.items.map((item, index) => (
             <tr key={index}>
               <td>{item.description}</td>
+              <td>{item.color || '-'}</td>
               <td>{item.quantity}</td>
               <td>{money(item.unit_price)}</td>
               <td>{money(item.quantity * item.unit_price)}</td>
