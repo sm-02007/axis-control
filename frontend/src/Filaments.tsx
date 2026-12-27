@@ -4,6 +4,8 @@ import FilamentDetail from './FilamentDetail';
 import FilamentForm, { type Filament } from './FilamentForm';
 import { money } from './orderTypes';
 import './Crud.css';
+import Colors from './Colors';
+import Swatch from './Swatch';
 
 const LOW_STOCK = 200; // gramos
 
@@ -12,6 +14,7 @@ function Filaments() {
   const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<Filament | 'new' | null>(null);
   const [viewing, setViewing] = useState<Filament | null>(null);
+  const [showColors, setShowColors] = useState(false);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
 
@@ -48,6 +51,14 @@ function Filaments() {
     }
   }
 
+    if (showColors) {
+    return (
+      <div className="crud">
+        <Colors onBack={() => { setShowColors(false); reload(); }} />
+      </div>
+    );
+  }
+
   if (viewing) {
     return (
       <div className="crud">
@@ -67,6 +78,7 @@ function Filaments() {
           Ver archivados
         </label>
         <button onClick={() => setEditing('new')}>Nuevo rollo</button>
+        <button onClick={() => setShowColors(true)}>Colores</button>
       </div>
 
       {error && <p role="alert">{error}</p>}
@@ -92,7 +104,7 @@ function Filaments() {
             <tr key={f.id}>
               <td>{f.brand}</td>
               <td>{f.material}</td>
-              <td>{f.color}</td>
+              <td><Swatch hex={f.hex} /> {f.color}</td>
               <td className={f.remaining_weight < LOW_STOCK ? 'low' : ''}>
                 {f.remaining_weight} g{f.remaining_weight < LOW_STOCK && ' (poco stock)'}
               </td>

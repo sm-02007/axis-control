@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from './api';
+import Swatch, { type Color } from './Swatch';
 
 export type Product = {
   id: number;
@@ -7,7 +8,8 @@ export type Product = {
   description: string;
   price: number | null;
   material: string | null;
-  color: string;
+  color_mode: string;
+  color_ids: number[];
   availability: string;
   estimated_hours: number | null;
   archived: boolean;
@@ -23,6 +25,12 @@ type Props = {
 // Un campo vacío se guarda como "sin dato"
 const toNumber = (value: string) => (value === '' ? null : Number(value));
 
+function stock(color: Color, material: string) {
+  const grams = material === 'PLA' || material === 'PETG' ? color[material] : color.PLA + color.PETG;
+  if (grams === 0) return 'sin stock';
+  return grams < 200 ? 'poco' : 'disponible';
+}
+
 function ProductForm({ product, draft, onSaved, onCancel }: Props) {
   const initial = product ?? draft;
   const [data, setData] = useState({
@@ -30,12 +38,27 @@ function ProductForm({ product, draft, onSaved, onCancel }: Props) {
     description: initial?.description ?? '',
     price: String(initial?.price ?? ''),
     material: initial?.material ?? '',
-    color: initial?.color ?? '',
+    color_mode: initial?.color_mode ?? 'fijos',
+    color_ids: initial?.color_ids ?? [],
     availability: initial?.availability ?? 'encargo',
     estimated_hours: String(initial?.estimated_hours ?? ''),
   });
+  const [colors, setColors] = useState<Color[]>([]);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    api<Color[]>('/colors')
+      .then(setColors)
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  function toggleColor(id: number) {
+    const color_ids = data.color_ids.includes(id)
+      ? data.color_ids.filter((c) => c !== id)
+      : [...data.color_ids, id];
+    setData({ ...data, color_ids });
+  }
 
   async function save() {
     setSending(true);
@@ -88,10 +111,22 @@ function ProductForm({ product, draft, onSaved, onCancel }: Props) {
         </select>
       </label>
       <label>
-        Color
-        <input value={data.color} maxLength={100}
-          onChange={(e) => setData({ ...data, color: e.target.value })} />
+        Tipo de color
+        <select value={data.color_mode}
+          onChange={(e) => setData({ ...data, color_mode: e.target.value })}>
+          <option value="fijos">Colores fijos (lleva todos)</option>
+          <option value="eleccion">A elección (el cliente elige uno)</option>
+        </select>
       </label>
+      <div className="color-list">
+        {colors.map((c) => (
+          <label className="check" key={c.id}>
+            <input type="checkbox" checked={data.color_ids.includes(c.id)}
+              onChange={() => toggleColor(c.id)} />
+            <Swatch hex={c.hex} /> {c.name} <small>({stock(c, data.material)})</small>
+          </label>
+        ))}
+      </div>
       <label>
         Disponibilidad
         <select value={data.availability}

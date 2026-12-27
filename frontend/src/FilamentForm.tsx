@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from './api';
+import Swatch, { type Color } from './Swatch';
 
 export type Filament = {
   id: number;
   brand: string;
   material: string;
+  color_id: number;
   color: string;
+  hex: string;
   initial_weight: number;
   remaining_weight: number;
   price: number;
@@ -21,21 +24,30 @@ function FilamentForm({ filament, onSaved, onCancel }: Props) {
   const [data, setData] = useState({
     brand: filament?.brand ?? '',
     material: filament?.material ?? 'PLA',
-    color: filament?.color ?? '',
+    color_id: String(filament?.color_id ?? ''),
     initial_weight: String(filament?.initial_weight ?? 1000),
     price: String(filament?.price ?? ''),
     purchase_date: filament?.purchase_date ?? new Date().toLocaleDateString('en-CA'),
     supplier: filament?.supplier ?? '',
   });
+  const [colors, setColors] = useState<Color[]>([]);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const locked = filament?.has_movements ?? false;
+  const selected = colors.find((c) => c.id === Number(data.color_id));
+
+  useEffect(() => {
+    api<Color[]>('/colors')
+      .then(setColors)
+      .catch((e: Error) => setError(e.message));
+  }, []);
 
   async function save() {
     setSending(true);
     try {
       await api(filament ? `/filaments/${filament.id}` : '/filaments', filament ? 'PUT' : 'POST', {
         ...data,
+        color_id: Number(data.color_id),
         initial_weight: Number(data.initial_weight),
         price: Number(data.price),
         archived: filament?.archived ?? false,
@@ -69,9 +81,12 @@ function FilamentForm({ filament, onSaved, onCancel }: Props) {
         </select>
       </label>
       <label>
-        Color
-        <input value={data.color} maxLength={50} required
-          onChange={(e) => setData({ ...data, color: e.target.value })} />
+        <span>Color {selected && <Swatch hex={selected.hex} />}</span>
+        <select value={data.color_id} required
+          onChange={(e) => setData({ ...data, color_id: e.target.value })}>
+          <option value="">Elegir...</option>
+          {colors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
       </label>
       <label>
         Peso inicial (g)

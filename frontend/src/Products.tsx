@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { api } from './api';
 import ProductForm, { type Product } from './ProductForm';
+import Swatch, { type Color } from './Swatch';
 import './Crud.css';
 
 function Products() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [colors, setColors] = useState<Color[]>([]);
   const [search, setSearch] = useState('');
   const [archived, setArchived] = useState(false);
   const navigate = useNavigate();
@@ -13,6 +15,12 @@ function Products() {
   const [editing, setEditing] = useState<Product | 'new' | null>(draft ? 'new' : null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    api<Color[]>('/colors')
+      .then(setColors)
+      .catch((e: Error) => setError(e.message));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,8 +81,8 @@ function Products() {
         <ProductForm
           key={editing === 'new' ? 'new' : editing.id}
           product={editing === 'new' ? undefined : editing}
-          onSaved={saved}
           draft={draft}
+          onSaved={saved}
           onCancel={close}
         />
       )}
@@ -90,7 +98,12 @@ function Products() {
           {products.map((product) => (
             <tr key={product.id}>
               <td>{product.name}</td>
-              <td>{[product.material, product.color].filter(Boolean).join(' · ') || '-'}</td>
+              <td>
+                {product.material ?? '-'}{' '}
+                {colors.filter((c) => product.color_ids.includes(c.id)).map((c) => (
+                  <span key={c.id} title={c.name}><Swatch hex={c.hex} /> </span>
+                ))}
+              </td>
               <td>
                 {product.price === null
                   ? 'A cotizar'

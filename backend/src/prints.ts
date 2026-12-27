@@ -12,10 +12,11 @@ printsRouter.get('/', async (_req, res) => {
   const { rows } = await pool.query(
     `SELECT j.id, j.description, j.order_id, j.started_at, j.finished_at,
        j.grams_used, j.result, j.notes, p.name AS printer,
-       f.material || ' ' || f.color || ' (' || f.brand || ')' AS filament
+       f.material || ' ' || c.name || ' (' || f.brand || ')' AS filament
      FROM print_jobs j
      JOIN printers p ON p.id = j.printer_id
      JOIN filaments f ON f.id = j.filament_id
+      JOIN colors c ON c.id = f.color_id
      ORDER BY (j.finished_at IS NULL) DESC, j.id DESC
      LIMIT 100`,
   );
@@ -30,10 +31,11 @@ printsRouter.get('/options', async (_req, res) => {
      ORDER BY name`,
   );
   const filaments = await pool.query(
-    `SELECT id, brand, material, color, remaining_weight FROM filaments f
-     WHERE NOT archived AND remaining_weight > 0
+    `SELECT f.id, f.brand, f.material, c.name AS color, f.remaining_weight
+     FROM filaments f JOIN colors c ON c.id = f.color_id
+     WHERE NOT f.archived AND f.remaining_weight > 0
      AND NOT EXISTS (SELECT 1 FROM print_jobs j WHERE j.filament_id = f.id AND j.finished_at IS NULL)
-     ORDER BY material, color`,
+     ORDER BY f.material, c.name`,
   );
   const orders = await pool.query(
     `SELECT o.id, c.name AS client_name FROM orders o JOIN clients c ON c.id = o.client_id

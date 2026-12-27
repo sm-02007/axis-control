@@ -13,7 +13,7 @@ type Calculation = {
     print_hours: number;
     multiplier: number;
     my_price: number | null;
-    filaments: { label: string; grams: number; price_per_kg: number; material?: string; color?: string }[];
+    filaments: { label: string; grams: number; price_per_kg: number; material?: string; color_id?: number}[];
   };
   result: CostResult;
 };
@@ -25,12 +25,13 @@ function CalculationHistory({ version }: { version: number }) {
 
   function createProduct({ name, input, result }: Calculation) {
     const materials = [...new Set(input.filaments.map((f) => f.material))];
-    const colors = [...new Set(input.filaments.map((f) => f.color).filter(Boolean))];
+    const colorIds = input.filaments.flatMap((f) => (f.color_id ? [f.color_id] : []));
     const draft = {
       name,
       price: Number((input.my_price ?? result.suggested_price).toFixed(2)),
       material: materials.length === 1 ? materials[0] || null : null,
-      color: colors.join(', ').slice(0, 100),
+      color_ids: [...new Set(colorIds)],
+      color_mode: 'fijos',
       estimated_hours: Number(input.print_hours.toFixed(2)),
     };
     navigate('/productos', { state: { draft } });

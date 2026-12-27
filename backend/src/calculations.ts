@@ -77,9 +77,10 @@ async function calculate(body: any): Promise<Calculation> {
   for (const f of filaments) {
     const roll = isId(f.filament_id)
       ? (await pool.query(
-          `SELECT material, color, material || ' ' || color || ' (' || brand || ')' AS label,
-             (price / initial_weight * 1000)::float8 AS price_per_kg
-           FROM filaments WHERE id = $1`,
+          `SELECT f.material, f.color_id, c.name AS color,
+             f.material || ' ' || c.name || ' (' || f.brand || ')' AS label,
+             (f.price / f.initial_weight * 1000)::float8 AS price_per_kg
+           FROM filaments f JOIN colors c ON c.id = f.color_id WHERE f.id = $1`,
           [f.filament_id],
         )).rows[0]
       : undefined;
@@ -89,6 +90,7 @@ async function calculate(body: any): Promise<Calculation> {
       filament_id: f.filament_id,
       label: roll?.label ?? '',
       material: roll?.material ?? '',
+      color_id: roll?.color_id ?? 0,
       color: roll?.color ?? '',
       grams: f.grams,
       price_per_kg: f.price_per_kg ?? roll?.price_per_kg ?? 0,
@@ -134,8 +136,10 @@ calculationsRouter.get('/options', async (_req, res) => {
     `SELECT id, name FROM printers WHERE status <> 'fuera_de_servicio' ORDER BY name`,
   );
   const filaments = await pool.query(
-    `SELECT id, brand, material, color, (price / initial_weight * 1000)::float8 AS price_per_kg
-     FROM filaments WHERE NOT archived ORDER BY material, color`,
+    `SELECT f.id, f.brand, f.material, c.name AS color,
+       (f.price / f.initial_weight * 1000)::float8 AS price_per_kg
+     FROM filaments f JOIN colors c ON c.id = f.color_id
+     WHERE NOT f.archived ORDER BY f.material, c.name`,
   );
   const settings = await pool.query(SETTINGS);
   res.json({ printers: printers.rows, filaments: filaments.rows, settings: settings.rows[0] });

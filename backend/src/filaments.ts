@@ -3,7 +3,9 @@ import { requireAuth, requireRole } from './auth.js';
 import { pool } from './db.js';
 import { isDate, transaction } from './orders.js';
 
-const FIELDS = `id, brand, material, color, initial_weight, remaining_weight,
+const FIELDS = `id, brand, material, color_id, (SELECT name FROM colors WHERE colors.id = color_id) AS color,
+  (SELECT hex FROM colors WHERE colors.id = color_id) AS hex,
+  initial_weight, remaining_weight,
   price::float8 AS price, to_char(purchase_date, 'YYYY-MM-DD') AS purchase_date,
   supplier, archived,
   EXISTS (SELECT 1 FROM filament_movements m WHERE m.filament_id = filaments.id) AS has_movements`;
@@ -12,13 +14,14 @@ const isId = (v: string) => /^\d{1,9}$/.test(v);
 const isWeight = (v: any, min: number) => Number.isInteger(v) && v >= min && v <= 10000;
 
 function parseFilament(body: any) {
-  const { brand, material, color, initial_weight, price, purchase_date, supplier = '' } = body ?? {};
-  if ([brand, color, supplier].some((v) => typeof v !== 'string')) return null;
-  if (!brand.trim() || !color.trim() || !['PLA', 'PETG'].includes(material)) return null;
-  if (brand.length > 100 || color.length > 50 || supplier.length > 100) return null;
+  const { brand, material, color_id, initial_weight, price, purchase_date, supplier = '' } = body ?? {};
+  if ([brand, supplier].some((v) => typeof v !== 'string')) return null;
+  if (!brand.trim() || !['PLA', 'PETG'].includes(material)) return null;
+  if (brand.length > 100 || supplier.length > 100) return null;
+  if (!Number.isInteger(color_id) || color_id < 1 || color_id > 999999999) return null;
   if (!isWeight(initial_weight, 1) || !isDate(purchase_date)) return null;
   if (typeof price !== 'number' || price < 0 || price > 999999999) return null;
-  return [brand.trim(), material, color.trim(), initial_weight, price, purchase_date, supplier.trim()];
+  return [brand.trim(), material, color_id, initial_weight, price, purchase_date, supplier.trim()];
 }
 
 export const filamentsRouter = Router();
@@ -37,7 +40,7 @@ filamentsRouter.post('/', async (req, res) => {
   if (!values) return res.status(400).json({ error: 'Datos inválidos' });
 
   const { rows } = await pool.query(
-    `INSERT INTO filaments (brand, material, color, initial_weight, remaining_weight,
+    `INSERT INTO filaments (brand, material, color_id, initial_weight, remaining_weight,
        price, purchase_date, supplier)
      VALUES ($1, $2, $3, $4, $4, $5, $6, $7) RETURNING id`,
     values,
@@ -70,7 +73,7 @@ filamentsRouter.put('/:id', async (req, res) => {
     }
 
     await db.query(
-      `UPDATE filaments SET brand = $1, material = $2, color = $3, initial_weight = $4,
+      `UPDATE filaments SET brand = $1, material = $2, color_id = $3, initial_weight = $4,
          price = $5, purchase_date = $6, supplier = $7, archived = $8,
          remaining_weight = CASE WHEN $9 THEN remaining_weight ELSE $4 END
        WHERE id = $10`,
