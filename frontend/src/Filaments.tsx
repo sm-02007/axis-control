@@ -51,6 +51,14 @@ function Filaments() {
     }
   }
 
+  // Suma todos los rollos del mismo material y color
+  function needsRestock(filament: Filament) {
+    const total = filaments
+      .filter((f) => f.color_id === filament.color_id && f.material === filament.material)
+      .reduce((sum, f) => sum + f.remaining_weight, 0);
+    return !filament.archived && total < LOW_STOCK;
+  }
+
     if (showColors) {
     return (
       <div className="crud">
@@ -105,8 +113,8 @@ function Filaments() {
               <td>{f.brand}</td>
               <td>{f.material}</td>
               <td><Swatch hex={f.hex} /> {f.color}</td>
-              <td className={f.remaining_weight < LOW_STOCK ? 'low' : ''}>
-                {f.remaining_weight} g{f.remaining_weight < LOW_STOCK && ' (poco stock)'}
+              <td className={needsRestock(f) ? 'low' : ''}>
+                {f.remaining_weight} g{needsRestock(f) && ' · reponer'}
               </td>
               <td>{money(f.price)}</td>
               <td>

@@ -27,8 +27,7 @@ const toNumber = (value: string) => (value === '' ? null : Number(value));
 
 function stock(color: Color, material: string) {
   const grams = material === 'PLA' || material === 'PETG' ? color[material] : color.PLA + color.PETG;
-  if (grams === 0) return 'sin stock';
-  return grams < 200 ? 'poco' : 'disponible';
+  return grams < 200 ? `${grams} g · reponer` : `${grams} g`;
 }
 
 function ProductForm({ product, draft, onSaved, onCancel }: Props) {
