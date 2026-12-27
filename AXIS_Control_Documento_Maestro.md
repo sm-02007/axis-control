@@ -476,6 +476,9 @@ etapa y tarea actual.
 - Usuario administrador (`npm run create-admin`).
 - Login, logout, sesiones, bloqueo de intentos y CSRF.
 - Navegación y módulo Clientes (crear, editar, buscar, archivar).
+- Productos (sin fotos) y Pedidos.
+- Impresoras, filamentos y registros de impresión.
+- Impresoras (con repuestos), filamentos, impresiones, configuración y calculadora con historial.
 
 ### Pendiente antes de producción
 - TOTP con 10 códigos de recuperación.
@@ -483,9 +486,15 @@ etapa y tarea actual.
 - Límite por IP en Nginx.
 - Evaluar roles separados para migraciones y aplicación.
 - Verificar el servidor Debian (PostgreSQL, Node, Nginx).
+- Fotos de productos.
+- Usar un cálculo en un pedido.
+- Varios rollos en Impresiones.
+- Importar .gcode.
+- Fotos de productos y rollos.
+- (Se mantienen TOTP, backups, auditoría y Debian.)
 
 ### Siguiente paso
-Módulo Productos.
+Guardar cálculo como producto (con color).
 
 ## 11. Forma de trabajo obligatoria para Claude
 
