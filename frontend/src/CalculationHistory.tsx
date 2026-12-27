@@ -13,22 +13,35 @@ type Calculation = {
     print_hours: number;
     multiplier: number;
     my_price: number | null;
-    filaments: { label: string; grams: number; price_per_kg: number; material?: string; color_id?: number}[];
+    filaments: {
+      label: string; grams: number; price_per_kg: number;
+      material?: string; color?: string; color_id?: number;
+    }[];
   };
   result: CostResult;
 };
 
+const finalPrice = ({ input, result }: Calculation) =>
+  Number((input.my_price ?? result.suggested_price).toFixed(2));
+
 function CalculationHistory({ version }: { version: number }) {
   const [items, setItems] = useState<Calculation[]>([]);
   const [error, setError] = useState('');
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-  function createProduct({ name, input, result }: Calculation) {
+  useEffect(() => {
+    api<Calculation[]>('/calculations')
+      .then(setItems)
+      .catch((e: Error) => setError(e.message));
+  }, [version]);
+
+  function createProduct(calc: Calculation) {
+    const { name, input } = calc;
     const materials = [...new Set(input.filaments.map((f) => f.material))];
     const colorIds = input.filaments.flatMap((f) => (f.color_id ? [f.color_id] : []));
     const draft = {
       name,
-      price: Number((input.my_price ?? result.suggested_price).toFixed(2)),
+      price: finalPrice(calc),
       material: materials.length === 1 ? materials[0] || null : null,
       color_ids: [...new Set(colorIds)],
       color_mode: 'fijos',
@@ -37,11 +50,15 @@ function CalculationHistory({ version }: { version: number }) {
     navigate('/productos', { state: { draft } });
   }
 
-  useEffect(() => {
-    api<Calculation[]>('/calculations')
-      .then(setItems)
-      .catch((e: Error) => setError(e.message));
-  }, [version]);
+  function sendToOrder(calc: Calculation) {
+    const colors = calc.input.filaments.flatMap((f) => (f.color ? [f.color] : []));
+    const draft = {
+      description: calc.name,
+      color: [...new Set(colors)].join(', ').slice(0, 500),
+      unit_price: finalPrice(calc),
+    };
+    navigate('/pedidos', { state: { draft } });
+  }
 
   return (
     <>
@@ -52,24 +69,25 @@ function CalculationHistory({ version }: { version: number }) {
           <tr><th>Fecha</th><th>Nombre</th><th>Precio</th><th>Ganancia</th><th>Detalle</th></tr>
         </thead>
         <tbody>
-          {items.map(({ id, name, created_at, input, result }) => (
-            <tr key={id}>
-              <td>{new Date(created_at).toLocaleDateString('es-AR')}</td>
-              <td>{name}</td>
-              <td>{money(input.my_price ?? result.suggested_price)}</td>
-              <td>{money(result.profit)}</td>
+          {items.map((calc) => (
+            <tr key={calc.id}>
+              <td>{new Date(calc.created_at).toLocaleDateString('es-AR')}</td>
+              <td>{calc.name}</td>
+              <td>{money(finalPrice(calc))}</td>
+              <td>{money(calc.result.profit)}</td>
               <td>
                 <details>
                   <summary>Ver</summary>
-                  <div>{input.printer_name} · {input.print_hours.toFixed(2)} h · ×{input.multiplier}</div>
-                  {input.filaments.map((f, i) => (
+                  <div>
+                    {calc.input.printer_name} · {calc.input.print_hours.toFixed(2)} h · ×{calc.input.multiplier}
+                  </div>
+                  {calc.input.filaments.map((f, i) => (
                     <div key={i}>{f.label}: {f.grams} g a {money(f.price_per_kg)}/kg</div>
                   ))}
-                  <div>Costo de impresión: {money(result.print_cost)}</div>
+                  <div>Costo de impresión: {money(calc.result.print_cost)}</div>
+                  <button onClick={() => createProduct(calc)}>Guardar como producto</button>{' '}
+                  <button onClick={() => sendToOrder(calc)}>Usar en pedido</button>
                 </details>
-                <button onClick={() => createProduct(items.find((c) => c.id === id)!)}>
-                  Guardar como producto
-                </button>
               </td>
             </tr>
           ))}

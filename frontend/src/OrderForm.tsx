@@ -5,13 +5,15 @@ import type { Product } from './ProductForm';
 import type { Color } from './Swatch';
 import { stock, type Order } from './orderTypes';
 
-type Props = { order?: Order; onSaved: () => void; onCancel: () => void };
+export type ItemDraft = { description: string; color: string; unit_price: number };
+
+type Props = { order?: Order; draft?: ItemDraft; onSaved: () => void; onCancel: () => void };
 
 const EMPTY_ITEM = {
   product_id: null as number | null, description: '', color: '', quantity: '1', unit_price: '',
 };
 
-function OrderForm({ order, onSaved, onCancel }: Props) {
+function OrderForm({ order, draft, onSaved, onCancel }: Props) {
   const locked = order !== undefined && order.status !== 'presupuestado';
   const [clients, setClients] = useState<Client[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -24,7 +26,9 @@ function OrderForm({ order, onSaved, onCancel }: Props) {
       ...i,
       quantity: String(i.quantity),
       unit_price: String(i.unit_price),
-    })) ?? [EMPTY_ITEM],
+      })) ?? [draft
+       ? { ...EMPTY_ITEM, ...draft, unit_price: String(draft.unit_price) }
+       : EMPTY_ITEM],
   );
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
