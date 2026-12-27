@@ -5,14 +5,16 @@ type Props = {
   id: number;
   description: string;
   startedAt: string;
+  filaments: { filament_id: number; label: string }[];
   onSaved: () => void;
   onCancel: () => void;
 };
-function PrintFinishForm({ id, description, startedAt, onSaved, onCancel }: Props) {
+
+function PrintFinishForm({ id, description, startedAt, filaments, onSaved, onCancel }: Props) {
   const [hours, setHours] = useState(() =>
     Math.min(1000, (Date.now() - new Date(startedAt).getTime()) / 3600000).toFixed(2),
   );
-  const [grams, setGrams] = useState('');
+  const [grams, setGrams] = useState(() => filaments.map(() => ''));
   const [result, setResult] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
@@ -22,7 +24,13 @@ function PrintFinishForm({ id, description, startedAt, onSaved, onCancel }: Prop
     setSending(true);
     try {
       await api(`/prints/${id}/finish`, 'POST', {
-        grams_used: Number(grams), hours: Number(hours), result, notes,
+        filaments: filaments.map((f, i) => ({
+          filament_id: f.filament_id,
+          grams_used: Number(grams[i]),
+        })),
+        hours: Number(hours),
+        result,
+        notes,
       });
       onSaved();
     } catch (e) {
@@ -40,11 +48,13 @@ function PrintFinishForm({ id, description, startedAt, onSaved, onCancel }: Prop
       }}
     >
       <h2>Finalizar: {description}</h2>
-      <label>
-        Gramos usados
-        <input type="number" min="0" max="10000" value={grams} required autoFocus
-          onChange={(e) => setGrams(e.target.value)} />
-      </label>
+      {filaments.map((f, index) => (
+        <label key={f.filament_id}>
+          Gramos usados de {f.label}
+          <input type="number" min="0" max="10000" value={grams[index]} required
+            onChange={(e) => setGrams(grams.map((g, i) => (i === index ? e.target.value : g)))} />
+        </label>
+      ))}
       <label>
         Horas de impresión
         <input type="number" min="0" max="1000" step="0.01" value={hours} required

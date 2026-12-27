@@ -9,7 +9,8 @@ type Options = {
 
 function PrintStartForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) {
   const [options, setOptions] = useState<Options>({ printers: [], filaments: [], orders: [] });
-  const [data, setData] = useState({ printer_id: '', filament_id: '', order_id: '', description: '' });
+  const [data, setData] = useState({ printer_id: '', order_id: '', description: '' });
+  const [rolls, setRolls] = useState(['']);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -24,7 +25,7 @@ function PrintStartForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: 
     try {
       await api('/prints', 'POST', {
         printer_id: Number(data.printer_id),
-        filament_id: Number(data.filament_id),
+        filament_ids: rolls.map(Number),
         order_id: data.order_id ? Number(data.order_id) : null,
         description: data.description,
       });
@@ -57,18 +58,34 @@ function PrintStartForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: 
           {options.printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
-      <label>
-        Rollo
-        <select value={data.filament_id} required
-          onChange={(e) => setData({ ...data, filament_id: e.target.value })}>
-          <option value="">Elegir...</option>
-          {options.filaments.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.material} {f.color} ({f.brand}) - {f.remaining_weight} g
-            </option>
-          ))}
-        </select>
-      </label>
+
+      {rolls.map((roll, index) => (
+        <div className="item-row" key={index}>
+          <label>
+            Rollo {index + 1}
+            <select value={roll} required
+              onChange={(e) => setRolls(rolls.map((r, i) => (i === index ? e.target.value : r)))}>
+              <option value="">Elegir...</option>
+              {options.filaments
+                .filter((f) => String(f.id) === roll || !rolls.includes(String(f.id)))
+                .map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.material} {f.color} ({f.brand}) - {f.remaining_weight} g
+                  </option>
+                ))}
+            </select>
+          </label>
+          {rolls.length > 1 && (
+            <button type="button" onClick={() => setRolls(rolls.filter((_, i) => i !== index))}>
+              Quitar
+            </button>
+          )}
+        </div>
+      ))}
+      <div>
+        <button type="button" onClick={() => setRolls([...rolls, ''])}>Agregar rollo</button>
+      </div>
+
       <label>
         Pedido (opcional)
         <select value={data.order_id}

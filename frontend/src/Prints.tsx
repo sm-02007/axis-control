@@ -9,10 +9,9 @@ type Job = {
   description: string;
   order_id: number | null;
   printer: string;
-  filament: string;
+  filaments: { filament_id: number; label: string; grams_used: number | null }[];
   started_at: string;
   finished_at: string | null;
-  grams_used: number | null;
   result: string | null;
   notes: string;
 };
@@ -50,15 +49,15 @@ function Prints() {
       {starting && <PrintStartForm onSaved={saved} onCancel={() => setStarting(false)} />}
       {finishing && (
         <PrintFinishForm key={finishing.id} id={finishing.id} description={finishing.description}
-        startedAt={finishing.started_at}
+          startedAt={finishing.started_at} filaments={finishing.filaments}
           onSaved={saved} onCancel={() => setFinishing(null)} />
       )}
 
       <table>
         <thead>
           <tr>
-            <th>Descripción</th><th>Pedido</th><th>Impresora</th><th>Rollo</th>
-            <th>Inicio</th><th>Fin</th><th>Gramos</th><th>Resultado</th>
+            <th>Descripción</th><th>Pedido</th><th>Impresora</th><th>Rollos</th>
+            <th>Inicio</th><th>Fin</th><th>Resultado</th>
           </tr>
         </thead>
         <tbody>
@@ -67,10 +66,15 @@ function Prints() {
               <td title={job.notes}>{job.description}</td>
               <td>{job.order_id ? `#${job.order_id}` : '-'}</td>
               <td>{job.printer}</td>
-              <td>{job.filament}</td>
+              <td>
+                {job.filaments.map((f) => (
+                  <div key={f.filament_id}>
+                    {f.label}{f.grams_used !== null && `: ${f.grams_used} g`}
+                  </div>
+                ))}
+              </td>
               <td>{dateTime(job.started_at)}</td>
               <td>{job.finished_at ? dateTime(job.finished_at) : 'En curso'}</td>
-              <td>{job.grams_used ?? '-'}</td>
               <td>
                 {job.result ?? <button onClick={() => setFinishing(job)}>Finalizar</button>}
               </td>
