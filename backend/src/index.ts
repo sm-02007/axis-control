@@ -10,6 +10,7 @@ import { printsRouter } from './prints.js';
 import { settingsRouter } from './settings.js';
 import { calculationsRouter } from './calculations.js';
 import { colorsRouter } from './colors.js';
+import { dashboardRouter } from './dashboard.js';
 import { pool } from './db.js';
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api/prints', printsRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/calculations', calculationsRouter);
 app.use('/api/colors', colorsRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 app.get('/api/health', async (_req, res) => {
   try {

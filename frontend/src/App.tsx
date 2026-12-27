@@ -11,10 +11,8 @@ import Filaments from './Filaments';
 import Prints from './Prints';
 import Settings from './Settings';
 import Calculator from './Calculator.tsx';
-
-function Pagina({ titulo }: { titulo: string }) {
-  return <h1>{titulo}</h1>;
-}
+import Dashboard from './Dashboard.tsx';
+          
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -38,7 +36,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout user={user} onLogout={() => setUser(null)} />}>
-          <Route path="/" element={<Pagina titulo="Inicio" />} />
+          <Route path="/" element={<Dashboard />} />
           <Route path="/clientes" element={<Clients />} />
           <Route path="/productos" element={<Products />} />
            <Route path="/pedidos" element={<Orders />} />
