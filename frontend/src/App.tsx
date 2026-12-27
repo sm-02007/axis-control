@@ -10,6 +10,7 @@ import Printers from './Printers';
 import Filaments from './Filaments';
 import Prints from './Prints';
 import Settings from './Settings';
+import Calculator from './Calculator.tsx';
 
 function Pagina({ titulo }: { titulo: string }) {
   return <h1>{titulo}</h1>;
@@ -45,6 +46,7 @@ function App() {
            <Route path="/filamentos" element={<Filaments />} />
            <Route path="/impresiones" element={<Prints />} />
            <Route path="/configuracion" element={<Settings />} />
+           <Route path="/calculadora" element={<Calculator />} />
         </Route>
       </Routes>
     </BrowserRouter>

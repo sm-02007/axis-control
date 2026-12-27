@@ -20,6 +20,7 @@ async function logout() {
           <NavLink to="/clientes">Clientes</NavLink>
           <NavLink to="/productos">Productos</NavLink>
           <NavLink to="/pedidos">Pedidos</NavLink>
+          <NavLink to="/calculadora">Calculadora</NavLink>
           <NavLink to="/impresoras">Impresoras</NavLink>
           <NavLink to="/filamentos">Filamentos</NavLink>
           <NavLink to="/impresiones">Impresiones</NavLink>

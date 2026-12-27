@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import './Crud.css';
 
-type Data = { kwh_price: number | null; error_percent: number | null; supplies_percent: number };
+type Data = {
+  kwh_price: number | null;
+  error_percent: number | null;
+  supplies_percent: number;
+  hourly_rate: number | null;
+};
 
 const toNumber = (value: string) => (value === '' ? null : Number(value));
 
@@ -17,6 +22,7 @@ function Settings() {
         kwh_price: String(s.kwh_price ?? ''),
         error_percent: String(s.error_percent ?? ''),
         supplies_percent: String(s.supplies_percent),
+        hourly_rate: String(s.hourly_rate ?? ''),
       }))
       .catch((e: Error) => setError(e.message));
   }, []);
@@ -31,6 +37,7 @@ function Settings() {
         kwh_price: toNumber(data!.kwh_price),
         error_percent: toNumber(data!.error_percent),
         supplies_percent: Number(data!.supplies_percent),
+        hourly_rate: toNumber(data!.hourly_rate),
       });
       setMessage('Guardado');
     } catch (e) {
@@ -62,6 +69,11 @@ function Settings() {
           Recargo de insumos (%)
           <input type="number" min="0" max="500" step="0.01" value={data.supplies_percent} required
             onChange={(e) => setData({ ...data, supplies_percent: e.target.value })} />
+        </label>
+        <label>
+          Precio de tu hora de trabajo (ARS)
+          <input type="number" min="0" step="0.01" value={data.hourly_rate}
+            onChange={(e) => setData({ ...data, hourly_rate: e.target.value })} />
         </label>
         {error && <p role="alert">{error}</p>}
         {message && <p>{message}</p>}

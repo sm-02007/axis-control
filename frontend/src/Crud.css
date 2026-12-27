@@ -65,3 +65,98 @@
     color: #b91c1c;
     font-weight: 600;
 }
+.calculator {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.calc-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.card {
+    padding: 16px;
+    border-radius: 8px;
+    background: white;
+}
+
+.card h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+}
+
+.card label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+/* Queda fija al bajar por la página */
+.calc-result {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+.calc-result form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.calc-result details {
+    margin: 16px 0;
+}
+
+.label {
+    margin: 0;
+}
+
+.cost {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.price {
+    margin: 0 0 20px;
+    color: var(--color-primary);
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.line.sub {
+    padding-left: 16px;
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.missing {
+    padding-left: 18px;
+    color: #b91c1c;
+}
+
+.crud .chip {
+    background: white;
+    color: var(--axis-obsidiana);
+}
+
+.crud .chip.selected {
+    background: var(--color-primary);
+    color: white;
+}

@@ -42,6 +42,8 @@ export function calculateCost(d: CostInput) {
     wear: round(wear),
     error: round(error),
     print_cost: round(printCost),
+    print_sale: round(printCost * d.multiplier),
+    other: round(other),
     supplies: round(supplies),
     supplies_charged: round(suppliesCharged),
     labor: round(labor),
