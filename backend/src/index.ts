@@ -11,6 +11,7 @@ import { settingsRouter } from './settings.js';
 import { calculationsRouter } from './calculations.js';
 import { colorsRouter } from './colors.js';
 import { dashboardRouter } from './dashboard.js';
+import { brandsRouter } from './brands.js';
 import { pool } from './db.js';
 
 const app = express();
@@ -37,6 +38,7 @@ app.use('/api/settings', settingsRouter);
 app.use('/api/calculations', calculationsRouter);
 app.use('/api/colors', colorsRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/brands', brandsRouter);
 
 app.get('/api/health', async (_req, res) => {
   try {

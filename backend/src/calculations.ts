@@ -78,9 +78,11 @@ async function calculate(body: any): Promise<Calculation> {
     const roll = isId(f.filament_id)
       ? (await pool.query(
           `SELECT f.material, f.color_id, c.name AS color,
-             f.material || ' ' || c.name || ' (' || f.brand || ')' AS label,
+             f.material || ' ' || c.name || ' (' || b.name || ')' AS label,
              (f.price / f.initial_weight * 1000)::float8 AS price_per_kg
-           FROM filaments f JOIN colors c ON c.id = f.color_id WHERE f.id = $1`,
+           FROM filaments f
+           JOIN colors c ON c.id = f.color_id
+           JOIN brands b ON b.id = f.brand_id WHERE f.id = $1`,
           [f.filament_id],
         )).rows[0]
       : undefined;
@@ -136,9 +138,11 @@ calculationsRouter.get('/options', async (_req, res) => {
     `SELECT id, name FROM printers WHERE status <> 'fuera_de_servicio' ORDER BY name`,
   );
   const filaments = await pool.query(
-    `SELECT f.id, f.brand, f.material, c.name AS color,
+    `SELECT f.id, b.name AS brand, f.material, c.name AS color,
        (f.price / f.initial_weight * 1000)::float8 AS price_per_kg
-     FROM filaments f JOIN colors c ON c.id = f.color_id
+     FROM filaments f
+     JOIN colors c ON c.id = f.color_id
+     JOIN brands b ON b.id = f.brand_id
      WHERE NOT f.archived ORDER BY f.material, c.name`,
   );
   const settings = await pool.query(SETTINGS);

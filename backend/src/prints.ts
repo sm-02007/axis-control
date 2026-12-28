@@ -15,11 +15,12 @@ printsRouter.get('/', async (_req, res) => {
        j.result, j.notes, p.name AS printer,
        (SELECT json_agg(json_build_object(
             'filament_id', f.id,
-            'label', f.material || ' ' || c.name || ' (' || f.brand || ') #' || f.id,
+            'label', f.material || ' ' || c.name || ' (' || b.name || ') #' || f.id,
             'grams_used', jf.grams_used) ORDER BY f.id)
           FROM print_job_filaments jf
           JOIN filaments f ON f.id = jf.filament_id
           JOIN colors c ON c.id = f.color_id
+          JOIN brands b ON b.id = f.brand_id
           WHERE jf.job_id = j.id) AS filaments
      FROM print_jobs j
      JOIN printers p ON p.id = j.printer_id
@@ -37,8 +38,10 @@ printsRouter.get('/options', async (_req, res) => {
      ORDER BY name`,
   );
   const filaments = await pool.query(
-    `SELECT f.id, f.brand, f.material, c.name AS color, f.remaining_weight
-     FROM filaments f JOIN colors c ON c.id = f.color_id
+    `SELECT f.id, b.name AS brand, f.material, c.name AS color, f.remaining_weight
+     FROM filaments f
+     JOIN colors c ON c.id = f.color_id
+     JOIN brands b ON b.id = f.brand_id
      WHERE NOT f.archived AND f.remaining_weight > 0
      AND NOT EXISTS (SELECT 1 FROM print_job_filaments jf WHERE jf.filament_id = f.id AND jf.active)
      ORDER BY f.material, c.name`,

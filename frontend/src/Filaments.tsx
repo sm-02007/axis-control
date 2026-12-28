@@ -5,6 +5,7 @@ import FilamentDetail from './FilamentDetail';
 import FilamentForm, { type Filament } from './FilamentForm';
 import { money } from './orderTypes';
 import Swatch from './Swatch';
+import Brands from './Brands';
 import './Crud.css';
 
 const LOW_STOCK = 200; // gramos
@@ -18,6 +19,7 @@ function Filaments() {
   const [editing, setEditing] = useState<Filament | 'new' | null>(null);
   const [viewing, setViewing] = useState<Filament | null>(null);
   const [showColors, setShowColors] = useState(false);
+  const [showBrands, setShowBrands] = useState(false);
   const [open, setOpen] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
@@ -67,6 +69,14 @@ function Filaments() {
     return !filament.archived && total < LOW_STOCK;
   }
 
+  if (showBrands) {
+    return (
+      <div className="crud">
+        <Brands onBack={() => { setShowBrands(false); reload(); }} />
+      </div>
+    );
+  }
+
   if (showColors) {
     return (
       <div className="crud">
@@ -100,6 +110,7 @@ function Filaments() {
         </label>
         <button onClick={() => setEditing('new')}>Nuevo rollo</button>
         <button onClick={() => setShowColors(true)}>Colores</button>
+        <button onClick={() => setShowBrands(true)}>Marcas</button>
       </div>
 
       {error && <p role="alert">{error}</p>}
